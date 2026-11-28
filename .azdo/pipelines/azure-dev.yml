@@ -86,6 +86,7 @@ stages:
             displayName: "Create artifacts folder"
 
           - pwsh: |
+              dotnet restore ./src/functionApp/FunctionApp/FunctionApp.csproj --locked-mode
               azd package functionApp --output-path ./artifacts/functionapp-package.zip --no-prompt
             displayName: "Package Function App"
 
@@ -94,11 +95,18 @@ stages:
             displayName: "Package Logic App"
 
           - task: DotNetCoreCLI@2
+            displayName: "Restore Integration Tests"
+            inputs:
+              command: "restore"
+              projects: "./tests/IntegrationTests/IntegrationTests.csproj"
+              arguments: "--locked-mode"
+
+          - task: DotNetCoreCLI@2
             displayName: "Build Integration Tests"
             inputs:
               command: "build"
               projects: "./tests/IntegrationTests/IntegrationTests.csproj"
-              arguments: "--configuration Release --output ./artifacts/integration-tests"
+              arguments: "--no-restore --configuration Release --output ./artifacts/integration-tests"
 
           - publish: "./artifacts/functionapp-package.zip"
             displayName: "Upload Function App Package"
